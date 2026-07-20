@@ -1,0 +1,81 @@
+{
+  // Increment this when the configuration contract changes.
+  "version": 1,
+
+  "designer": {
+    "model": "anthropic/claude-fable-5",
+    "reasoningEffort": "xhigh"
+  },
+
+  // The number of entries in this array is the number of available reviewers.
+  // Each reviewer receives only its own focus plus the shared review prompt.
+  "reviewers": [
+    {
+      "id": "correctness-fable",
+      "name": "Correctness and invariants — Fable",
+      "model": "anthropic/claude-fable-5",
+      "focus": "Find contradictions, missing invariants, invalid assumptions, undefined state transitions, and concrete cases where the design fails its requirements.",
+      "reasoningEffort": "high"
+    },
+    {
+      "id": "correctness-gpt",
+      "name": "Correctness and invariants — GPT",
+      "model": "openai/gpt-5.6-sol",
+      "focus": "Find contradictions, missing invariants, invalid assumptions, undefined state transitions, and concrete cases where the design fails its requirements.",
+      "reasoningEffort": "xhigh"
+    },
+    {
+      "id": "failure-security-gpt",
+      "name": "Failure and trust boundaries — GPT",
+      "model": "openai/gpt-5.6-sol",
+      "focus": "Analyze partial failures, races, malicious inputs, resource exhaustion, recovery, tenant isolation, prompt injection, secret handling, and authority boundaries.",
+      "reasoningEffort": "xhigh"
+    },
+    {
+      "id": "simplicity-operations-gemini",
+      "name": "Simplicity and operations — Gemini",
+      "model": "google/gemini-3.5-flash",
+      "focus": "Challenge unnecessary machinery and awkward APIs while checking durability, migration, data growth, observability, replay, and operational ownership.",
+      "reasoningEffort": "high"
+    },
+    {
+      "id": "simplicity-operations-fable",
+      "name": "Simplicity and operations — Fable",
+      "model": "anthropic/claude-fable-5",
+      "focus": "Challenge unnecessary machinery and awkward APIs while checking durability, migration, data growth, observability, replay, and operational ownership.",
+      "reasoningEffort": "high"
+    },
+    {
+      // Adapted from Claude Code's cleanup-only /simplify review.
+      "id": "cleanup-altitude-fable",
+      "name": "Cleanup and abstraction altitude — Fable",
+      "model": "anthropic/claude-fable-5",
+      "focus": "Perform a cleanup-only design review; do not duplicate correctness or security review. Examine four lenses: reuse—identify bespoke mechanisms that should use an existing component or primitive; simplification—find redundant or derivable state, duplicated mechanisms, unnecessary layers, deep nesting, and dead paths, then name the simpler equivalent; efficiency—find repeated work or I/O, unnecessary serialization, blocking work on startup or hot paths, and state or resources retained longer than needed, then name the cheaper alternative; altitude—find fragile special cases layered over shared infrastructure where a deeper, appropriately scoped mechanism would remove the special case. For every finding, state the concrete cost and a simpler design that preserves intended behavior. Do not recommend changes that require broad unrelated work or alter requirements.",
+      "reasoningEffort": "high"
+    },
+    {
+      "id": "cleanup-altitude-kimi",
+      "name": "Cleanup and abstraction altitude — Kimi",
+      "model": "moonshotai/kimi-k3",
+      "focus": "Perform a cleanup-only design review; do not duplicate correctness or security review. Examine four lenses: reuse—identify bespoke mechanisms that should use an existing component or primitive; simplification—find redundant or derivable state, duplicated mechanisms, unnecessary layers, deep nesting, and dead paths, then name the simpler equivalent; efficiency—find repeated work or I/O, unnecessary serialization, blocking work on startup or hot paths, and state or resources retained longer than needed, then name the cheaper alternative; altitude—find fragile special cases layered over shared infrastructure where a deeper, appropriately scoped mechanism would remove the special case. For every finding, state the concrete cost and a simpler design that preserves intended behavior. Do not recommend changes that require broad unrelated work or alter requirements.",
+      "reasoningEffort": "max"
+    },
+    {
+      "id": "cleanup-altitude-gpt",
+      "name": "Cleanup and abstraction altitude — GPT",
+      "model": "openai/gpt-5.6-sol",
+      "focus": "Perform a cleanup-only design review; do not duplicate correctness or security review. Examine four lenses: reuse—identify bespoke mechanisms that should use an existing component or primitive; simplification—find redundant or derivable state, duplicated mechanisms, unnecessary layers, deep nesting, and dead paths, then name the simpler equivalent; efficiency—find repeated work or I/O, unnecessary serialization, blocking work on startup or hot paths, and state or resources retained longer than needed, then name the cheaper alternative; altitude—find fragile special cases layered over shared infrastructure where a deeper, appropriately scoped mechanism would remove the special case. For every finding, state the concrete cost and a simpler design that preserves intended behavior. Do not recommend changes that require broad unrelated work or alter requirements.",
+      "reasoningEffort": "xhigh"
+    }
+  ],
+
+  "adjudicator": {
+    "model": "openai/gpt-5.6-sol",
+    "reasoningEffort": "high"
+  },
+
+  "verifier": {
+    "model": "anthropic/claude-fable-5",
+    "reasoningEffort": "xhigh"
+  }
+}
