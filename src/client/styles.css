@@ -907,6 +907,48 @@ a:focus-visible {
 .markdown-article hr { height: 1px; margin: 34px 0; border: 0; background: var(--line); }
 .markdown-article a { color: var(--cyan); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 
+.markdown-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 25px 0 30px;
+  border: 1px solid var(--line-dark);
+  background: rgba(250, 247, 239, .6);
+}
+
+.markdown-article table {
+  width: 100%;
+  min-width: 430px;
+  border-collapse: collapse;
+}
+
+.markdown-article th,
+.markdown-article td {
+  padding: 11px 13px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.markdown-article th:last-child,
+.markdown-article td:last-child { border-right: 0; }
+.markdown-article tbody tr:last-child td { border-bottom: 0; }
+
+.markdown-article th {
+  color: var(--ink-soft);
+  background: var(--paper-deep);
+  font: 7.5px/1.35 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.markdown-article td {
+  color: var(--ink);
+  font: 11px/1.5 var(--sans);
+}
+
+.markdown-article tbody tr:nth-child(even) td { background: rgba(230, 222, 207, .28); }
+.markdown-article td code { font-size: .86em; }
+
 .code-block {
   position: relative;
   margin: 22px -12px;
@@ -943,6 +985,12 @@ a:focus-visible {
 .markdown-compact h2 { margin-top: 22px; font-size: 19px; }
 .markdown-compact h3 { margin-top: 18px; font-size: 16px; }
 .markdown-compact p { margin-bottom: 12px; }
+.markdown-compact .markdown-table-scroll { margin: 14px 0 18px; }
+.markdown-compact table { min-width: 380px; }
+.markdown-compact th,
+.markdown-compact td { padding: 8px 9px; }
+.markdown-compact th { font-size: 6.5px; }
+.markdown-compact td { font-size: 9px; line-height: 1.4; }
 
 .empty-state {
   display: grid;

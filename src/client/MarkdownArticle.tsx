@@ -5,6 +5,15 @@ interface MarkdownArticleProps {
   compact?: boolean;
 }
 
+type TableAlignment = "left" | "center" | "right" | undefined;
+
+interface MarkdownTable {
+  headers: string[];
+  alignments: TableAlignment[];
+  rows: string[][];
+  nextCursor: number;
+}
+
 function inline(source: string): ReactNode[] {
   const parts = source.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g);
 
@@ -30,6 +39,74 @@ function inline(source: string): ReactNode[] {
     }
     return part;
   });
+}
+
+function splitTableRow(source: string): string[] | undefined {
+  const value = source.trim();
+  if (!value.includes("|")) return undefined;
+
+  const cells: string[] = [];
+  let cell = "";
+  let inCode = false;
+  for (let index = 0; index < value.length; index += 1) {
+    const character = value[index] ?? "";
+    const next = value[index + 1];
+    if (character === "\\" && next === "|") {
+      cell += "|";
+      index += 1;
+      continue;
+    }
+    if (character === "`") {
+      inCode = !inCode;
+      cell += character;
+      continue;
+    }
+    if (character === "|" && !inCode) {
+      cells.push(cell.trim());
+      cell = "";
+      continue;
+    }
+    cell += character;
+  }
+  cells.push(cell.trim());
+
+  if (value.startsWith("|")) cells.shift();
+  if (value.endsWith("|") && cells.at(-1) === "") cells.pop();
+  return cells.length > 0 ? cells : undefined;
+}
+
+function tableAlignment(delimiter: string): TableAlignment | null {
+  const value = delimiter.trim();
+  if (!/^:?-{3,}:?$/.test(value)) return null;
+  if (value.startsWith(":") && value.endsWith(":")) return "center";
+  if (value.endsWith(":")) return "right";
+  if (value.startsWith(":")) return "left";
+  return undefined;
+}
+
+function parseTable(lines: string[], cursor: number): MarkdownTable | undefined {
+  const headers = splitTableRow(lines[cursor] ?? "");
+  const delimiters = splitTableRow(lines[cursor + 1] ?? "");
+  if (!headers || !delimiters || headers.length !== delimiters.length) return undefined;
+
+  const alignments = delimiters.map(tableAlignment);
+  if (alignments.some((alignment) => alignment === null)) return undefined;
+
+  const rows: string[][] = [];
+  let nextCursor = cursor + 2;
+  while (nextCursor < lines.length && (lines[nextCursor] ?? "").trim()) {
+    const cells = splitTableRow(lines[nextCursor] ?? "");
+    if (!cells) break;
+    rows.push(headers.map((_, index) => cells[index] ?? ""));
+    nextCursor += 1;
+  }
+
+  return {
+    headers,
+    alignments: alignments as TableAlignment[],
+    rows,
+    nextCursor,
+  };
 }
 
 export function MarkdownArticle({ source, compact = false }: MarkdownArticleProps) {
@@ -62,6 +139,40 @@ export function MarkdownArticle({ source, compact = false }: MarkdownArticleProp
           </pre>
         </div>,
       );
+      continue;
+    }
+
+    const table = parseTable(lines, cursor);
+    if (table) {
+      blocks.push(
+        <div className="markdown-table-scroll" key={`table-${cursor}`}>
+          <table>
+            <thead>
+              <tr>
+                {table.headers.map((header, index) => (
+                  <th key={index} scope="col" style={{ textAlign: table.alignments[index] }}>
+                    {inline(header)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            {table.rows.length > 0 && (
+              <tbody>
+                {table.rows.map((row, rowIndex) => (
+                  <tr key={rowIndex}>
+                    {row.map((cell, cellIndex) => (
+                      <td key={cellIndex} style={{ textAlign: table.alignments[cellIndex] }}>
+                        {inline(cell)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            )}
+          </table>
+        </div>,
+      );
+      cursor = table.nextCursor;
       continue;
     }
 
@@ -129,7 +240,8 @@ export function MarkdownArticle({ source, compact = false }: MarkdownArticleProp
       cursor < lines.length &&
       (lines[cursor] ?? "").trim() &&
       !/^(#{1,4})\s+/.test(lines[cursor] ?? "") &&
-      !/^([-*]\s+|\d+\.\s+|>\s|```|---+$)/.test(lines[cursor] ?? "")
+      !/^([-*]\s+|\d+\.\s+|>\s|```|---+$)/.test(lines[cursor] ?? "") &&
+      !parseTable(lines, cursor)
     ) {
       paragraph.push(lines[cursor] ?? "");
       cursor += 1;
